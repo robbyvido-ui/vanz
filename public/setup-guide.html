@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instruksi Mengatasi Error Tabel</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1e3a8a;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2563eb;
+            margin-top: 30px;
+        }
+        .method {
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #3b82f6;
+        }
+        .code {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #fff7ed;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+            margin: 15px 0;
+        }
+        .success {
+            background: #ecfdf5;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #10b981;
+            color: #166534;
+            margin: 15px 0;
+        }
+        .step {
+            margin: 20px 0;
+        }
+        .step h3 {
+            color: #1f2937;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Mengatasi Error: Tabel 'sarans' dan 'laporans' Tidak Ditemukan</h1>
+        
+        <div class="warning">
+            ⚠️ <strong>Error terjadi karena:</strong> Tabel sarans dan laporans belum dibuat di database. Anda perlu menjalankan migration atau membuat tabel secara manual.
+        </div>
+
+        <h2>Metode 1: Menggunakan phpMyAdmin (Paling Mudah) ✅</h2>
+        
+        <div class="method">
+            <div class="step">
+                <h3>Langkah 1: Buka phpMyAdmin</h3>
+                <p>Akses: <strong>http://localhost/phpmyadmin</strong> melalui browser</p>
+            </div>
+
+            <div class="step">
+                <h3>Langkah 2: Pilih Database</h3>
+                <p>Klik database <strong>db_aspirasi</strong> di sebelah kiri</p>
+            </div>
+
+            <div class="step">
+                <h3>Langkah 3: Jalankan SQL</h3>
+                <p>Klik tab <strong>SQL</strong>, lalu copy-paste kode di bawah ini:</p>
+                <div class="code">
+-- Create sarans table
+CREATE TABLE IF NOT EXISTS `sarans` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `judul` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `isi` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kategori` enum('Pembelajaran','Fasilitas','Keamanan','Kebersihan','Lainnya') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Lainnya',
+  `status` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Dibaca',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `sarans_user_id_foreign` (`user_id`),
+  CONSTRAINT `sarans_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Create laporans table
+CREATE TABLE IF NOT EXISTS `laporans` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `judul` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deskripsi` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `jenis` enum('Kehilangan','Kerusakan','Pelanggaran','Insiden','Lainnya') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Lainnya',
+  `lokasi` varchar(255) COLLATE utf8mb4_unicode_ci,
+  `file_path` varchar(255) COLLATE utf8mb4_unicode_ci,
+  `status` enum('Diterima','Diverifikasi','Ditindaklanjuti','Selesai') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Diterima',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `laporans_user_id_foreign` (`user_id`),
+  CONSTRAINT `laporans_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                </div>
+                <p>Klik tombol <strong>Go/Execute</strong> untuk menjalankan</p>
+            </div>
+
+            <div class="step">
+                <h3>Langkah 4: Verifikasi</h3>
+                <p>Jika berhasil, Anda akan melihat pesan "Queries executed successfully"</p>
+            </div>
+        </div>
+
+        <div class="success">
+            ✅ <strong>Selesai!</strong> Sekarang coba akses kembali halaman /saran dan /laporan
+        </div>
+
+        <h2>Metode 2: Menggunakan Command Line (Laravel)</h2>
+        
+        <div class="method">
+            <p>Buka Command Prompt/PowerShell dan jalankan:</p>
+            <div class="code">cd c:\xampp\aspirasi-siswa
+php artisan migrate</div>
+            <p>Atau untuk seeder:</p>
+            <div class="code">php artisan db:seed --class=CreateTablesSeeder</div>
+        </div>
+
+        <h2>Metode 3: Jalankan PHP Script</h2>
+        
+        <div class="method">
+            <p>Akses melalui browser: <strong>http://localhost/aspirasi-siswa/migrate-run.php</strong></p>
+            <p>(Hanya jika command line tidak berfungsi)</p>
+        </div>
+
+        <h2>Troubleshooting</h2>
+        
+        <div class="warning">
+            <strong>Jika masih error setelah membuat tabel:</strong>
+            <ul>
+                <li>Pastikan sudah login ke phpMyAdmin dengan benar</li>
+                <li>Pastikan memilih database db_aspirasi yang tepat</li>
+                <li>Cek apakah database sudah ada, jika belum buat dengan nama: <code>db_aspirasi</code></li>
+                <li>Pastikan tidak ada typo pada SQL query</li>
+                <li>Refresh halaman aplikasi setelah membuat tabel</li>
+            </ul>
+        </div>
+
+        <h2>Setelah Tabel Dibuat</h2>
+        
+        <div class="success">
+            <strong>Fitur yang sekarang tersedia:</strong>
+            <ul>
+                <li>✅ Halaman Pengajuan - Untuk submit pengajuan dan admin verifikasi</li>
+                <li>✅ Halaman Saran - Untuk submit saran perbaikan sekolah</li>
+                <li>✅ Halaman Laporan - Untuk laporkan insiden/masalah di sekolah</li>
+                <li>✅ Admin Dashboard - Admin bisa melihat semua dan update status</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
